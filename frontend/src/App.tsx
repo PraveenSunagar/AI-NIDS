@@ -13,6 +13,7 @@ import { TrafficLogs } from './pages/TrafficLogs';
 import { MLModel } from './pages/MLModel';
 import { Analytics } from './pages/Analytics';
 import { Settings } from './pages/Settings';
+import { ThreatVisualizer3D } from './pages/ThreatVisualizer3D';
 
 export function App() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -116,6 +117,12 @@ export function App() {
               isWsConnected={isWsConnected}
               captureStatus={captureStatus}
               onCaptureStatusChange={setCaptureStatus}
+            />
+          )}
+          {activeTab === 'threat-3d' && (
+            <ThreatVisualizer3D
+              latestEvent={latestEvent}
+              captureStatus={captureStatus}
             />
           )}
           {activeTab === 'detection' && <Detection />}

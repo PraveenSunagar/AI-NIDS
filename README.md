@@ -119,6 +119,86 @@ docker-compose up --build
 
 ---
 
+## 3D Network Threat Visualization
+
+### Overview
+The **3D Network Threat Visualization** provides security analysts with an immersive, spatial view of network topology and active traffic flows in real time. By projecting live 5-tuple network conversations into a 3D coordinate space, the visualization enables SOC teams to rapidly identify intrusion vectors, track lateral movement patterns, and evaluate network threat densities without parsing complex tabular logs.
+
+### Technology Stack & Implementation Status
+- **Current Rendering Engine**: Built upon the existing React 18, Vite, and TypeScript frontend architecture, integrating with the SOC dashboard.
+- **Three.js / React Three Fiber**: Designed to leverage WebGL rendering via Three.js (`three`) and React Three Fiber (`@react-three/fiber`, `@react-three/drei`). *(Note: Three.js dependencies are not bundled in the base `frontend/package.json` to maintain a lightweight core package; WebGL canvas support can be enabled as an extended visualizer module).*
+- **State Management & Updates**: Consumes live WebSocket traffic events from `TrafficWebSocketClient` (`frontend/src/services/websocket.ts`).
+
+### Topology & Connection Representation
+- **Monitored Server / Central Node**: Positioned at the origin `(0, 0, 0)` of the 3D space, representing the local defended host network or gateway interface.
+- **External Network Nodes**: Remote source and destination IP addresses positioned dynamically in spherical/orbital clusters around the central host. Node radii and pulse frequencies indicate traffic volume and activity level.
+- **Flow Edges (Connections)**: Dynamic 3D line connectors spanning source and destination nodes, illustrating active communication channels with directional flow indicators.
+
+### Color Legend
+The visualization adheres to a standardized SOC threat hierarchy:
+- **Green** (`#10b981`): **Normal traffic** — Legitimate network flows, verified benign broadcasts, and benign HTTP/HTTPS/DNS packets.
+- **Orange** (`#f59e0b`): **Suspicious traffic** — Flows flagged as `UNVERIFIED` by the alert validation engine, low-to-medium confidence anomalies, or unusual probe patterns.
+- **Red** (`#ef4444`): **Detected attacks** — Confirmed malicious intrusions (e.g., DoS SYN floods, Port Sweeps, R2L, U2R) classified by the ML inference engine with elevated alert severity.
+- **Blue** (`#38bdf8`): **Monitored network/server** — Defended internal host infrastructure, local network interfaces, and core gateway nodes.
+
+### Interactive Controls
+- **Rotation**: Left-click (or single-finger drag) to orbit 360 degrees around the 3D topology and inspect traffic density from any perspective.
+- **Zoom**: Mouse scroll wheel (or two-finger pinch) to zoom into specific IP clusters or zoom out for a high-level macro view of all concurrent connections.
+- **Pan**: Right-click + drag (or two-finger drag) to translate the camera along the view plane and navigate across disparate subnets.
+- **Clicking Nodes**: Selecting any node halts its animation, highlights its connected flow vectors, and displays an inspector overlay with detailed telemetry.
+
+### Attack Information Display
+When an active threat or node is selected, the inspector panel displays the following real-time metadata (matching the implemented `TrafficEvent` schema):
+- **Source IP**: Originating host IP address (`source_ip`).
+- **Destination IP**: Target host or server IP address (`destination_ip`).
+- **Protocol**: Transport protocol (`TCP`, `UDP`, or `ICMP`).
+- **Port**: Source and destination port numbers (`source_port` / `destination_port`, e.g., `443`, `80`, `53`).
+- **Attack Type**: Classification verdict from the NSL-KDD model (`Normal`, `DoS`, `Probe`, `R2L`, `U2R`).
+- **Confidence**: Model prediction certainty score expressed as a percentage (`confidence`, e.g., `96.8%`).
+- **Timestamp**: Event recording time (`timestamp`, formatted as `HH:MM:SS`).
+
+### Real-Time Backend & ML Integration
+The 3D visualization is coupled directly to the existing production AI-NIDS pipeline:
+1. **Passive Sniffing**: Live network frames are captured from the active Wi-Fi/Ethernet interface via Scapy and Npcap (`PacketCaptureAdapter`).
+2. **Flow Aggregation**: Raw packets are assembled into bidirectional 5-tuple flows (`FlowAggregator`), extracting the exact 20 NSL-KDD features.
+3. **ML Classification**: The pre-trained `RandomForestClassifier` (`best_model.pkl`) evaluates the flow and assigns a verdict (`NORMAL` vs `ATTACK`).
+4. **WebSocket Distribution**: The backend broadcasts persisted flow records via `/api/traffic/ws`, which the frontend consumes to immediately update 3D node positions, connection colors, and threat metrics without page refreshes.
+
+### Screenshot Placeholder
+
+![3D Network Threat Visualization Dashboard](docs/screenshots/3d_network_threat_visualization.png)
+*Figure: 3D Network Threat Visualization Dashboard (Place actual dashboard screenshot at `docs/screenshots/3d_network_threat_visualization.png`)*
+
+### Installation & Usage Instructions
+
+1. **Start the FastAPI Backend Server**:
+   ```bash
+   # From workspace root
+   uvicorn backend.app.main:app --reload --port 8000
+   ```
+   *Verify API status at `http://localhost:8000/docs`.*
+
+2. **Start the Frontend Development Server**:
+   ```bash
+   # Navigate to frontend folder
+   cd frontend
+
+   # Install dependencies
+   npm install
+
+   # Launch Vite server
+   npm run dev
+   ```
+
+3. **Accessing and Using the 3D Visualization**:
+   - Open your browser to `http://localhost:5173`.
+   - Log in using an analyst or admin account (e.g., `admin@nids.sec` / `Admin@123456`).
+   - Navigate to the 3D visualization view from the sidebar navigation.
+   - Use mouse or touch controls to orbit, zoom, and pan around the network topology.
+   - Click on any node or connection line to inspect the real-time attack telemetry, ML confidence, and 5-tuple details.
+
+---
+
 ## 9. Important Technical Limitations
 
 1. **NSL-KDD Dataset Scope**: NSL-KDD is a research benchmark dataset. While effective for learning baseline features, modern production networks require continuous model retraining on contemporary traffic captures.

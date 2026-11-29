@@ -9,7 +9,8 @@ import {
   BarChart3, 
   Settings as SettingsIcon,
   ShieldCheck,
-  Radio
+  Radio,
+  Boxes
 } from 'lucide-react';
 import { CaptureStatus } from '../types';
 
@@ -27,6 +28,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeTab, setActiveTab, isWsC
   const menuItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'live-traffic', label: 'Live Traffic', icon: Activity, badge: isCapturing ? modeLabel : undefined },
+    { id: 'threat-3d', label: '3D Threat Map', icon: Boxes },
     { id: 'detection', label: 'Detection Test', icon: Search },
     { id: 'alerts', label: 'Alerts', icon: ShieldAlert },
     { id: 'logs', label: 'Traffic Logs', icon: FileText },
