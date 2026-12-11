@@ -17,7 +17,7 @@ def create_presentation():
     TEXT_MAIN = RGBColor(248, 250, 252)   
     TEXT_MUTED = RGBColor(148, 163, 184)
     CYAN_ACCENT = RGBColor(56, 189, 248)  
-    GREEN_ACCENT = RGBColor(16, 185, 129) # Emerald 500 (#10B981)
+    GREEN_ACCENT = RGBColor(16, 185, 129)
     RED_ACCENT = RGBColor(239, 68, 68)    # Red 500 (#EF4444)
     AMBER_ACCENT = RGBColor(245, 158, 11) # Amber 500 (#F59E0B)
     BLUE_BG = RGBColor(14, 116, 144)      # Cyan 700 (#0E7490)
