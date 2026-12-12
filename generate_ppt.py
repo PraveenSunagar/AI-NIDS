@@ -19,7 +19,7 @@ def create_presentation():
     CYAN_ACCENT = RGBColor(56, 189, 248)  
     GREEN_ACCENT = RGBColor(16, 185, 129)
     RED_ACCENT = RGBColor(239, 68, 68)    
-    AMBER_ACCENT = RGBColor(245, 158, 11) # Amber 500 (#F59E0B)
+    AMBER_ACCENT = RGBColor(245, 158, 11) 
     BLUE_BG = RGBColor(14, 116, 144)      # Cyan 700 (#0E7490)
 
     blank_slide_layout = prs.slide_layouts[6]
